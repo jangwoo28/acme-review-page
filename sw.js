@@ -1,7 +1,10 @@
-// The SW performs the cross-origin fetch itself and reports back everything it can see:
-// its own resource-timing entry (serverTiming is the interesting part) and the response
-// headers.  Reading the timing here avoids the cross-origin document problem that makes
-// the SW-served navigation unreadable from the opener.
+// Three readings of the same cross-origin response, so we can compare them:
+//   1. what the SW itself sees (headers + its own resource timing)
+//   2. a navigation answered with the cross-origin response verbatim  (document ends up
+//      cross-origin -> unreadable from the opener, but its timing may still be recorded)
+//   3. a navigation answered with the SAME bytes re-wrapped in a same-origin Response,
+//      so the opener CAN read the resulting document's PerformanceNavigationTiming --
+//      which for a SW-handled navigation is derived from the SW's own fetch.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
@@ -12,52 +15,42 @@ const st = (e) => {
   } catch (err) { return "err:" + err; }
 };
 
-async function tell(msg) {
-  const cs = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
-  for (const c of cs) c.postMessage(msg);
+async function tell(m) {
+  for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: "window" })) c.postMessage(m);
 }
 
-self.addEventListener("message", async (event) => {
-  const target = event.data && event.data.probe;
-  if (!target) return;
-  const report = { target, modes: {} };
-  for (const mode of ["cors", "no-cors"]) {
-    try {
-      const r = await fetch(target, { credentials: "include", mode });
-      report.modes[mode] = {
-        status: r.status, type: r.type,
-        hdr: [...r.headers.entries()].map((a) => a.join(": ")),
-        stHeader: r.headers.get("server-timing"),
-      };
-      try { report.modes[mode].body = (await r.clone().text()).slice(0, 150); } catch (e) {}
-    } catch (e) { report.modes[mode] = { err: String(e) }; }
-    await new Promise((r) => setTimeout(r, 400));
-    const ents = self.performance.getEntriesByName(target).map((e) => ({ it: e.initiatorType, st: st(e) }));
-    report.modes[mode].timing = ents;
-  }
-  report.allTiming = self.performance.getEntries()
-    .map((e) => ({ n: String(e.name).slice(-70), st: st(e) }))
-    .filter((x) => x.st);
-  await tell(report);
+self.addEventListener("message", async (ev) => {
+  const t = ev.data && ev.data.probe;
+  if (!t) return;
+  const rep = { probe: t };
+  try {
+    const r = await fetch(t, { credentials: "include", mode: "cors" });
+    rep.status = r.status;
+    rep.type = r.type;
+    rep.stHeader = r.headers.get("server-timing");
+    rep.hdr = [...r.headers.entries()].map((a) => a.join(": "));
+    await new Promise((x) => setTimeout(x, 500));
+    rep.swTiming = self.performance.getEntriesByName(t).map(st);
+  } catch (e) { rep.err = String(e); }
+  await tell(rep);
 });
 
 self.addEventListener("fetch", (event) => {
   const u = new URL(event.request.url);
   if (!u.pathname.endsWith("/nav-probe")) return;
-  const target = u.searchParams.get("t");
+  const t = u.searchParams.get("t");
+  const wrap = u.searchParams.get("w") === "1";
   event.respondWith((async () => {
-    let out = { navProbe: target };
     try {
-      const r = await fetch(target, { credentials: "include", mode: "cors" });
-      out.status = r.status;
-      out.stHeader = r.headers.get("server-timing");
-      await new Promise((x) => setTimeout(x, 400));
-      out.timing = self.performance.getEntriesByName(target).map((e) => st(e));
-      await tell(out);
-      return new Response("<!doctype html>ok", { headers: { "content-type": "text/html" } });
+      const r = await fetch(t, { credentials: "include", mode: "cors" });
+      await tell({ nav: t, wrap, status: r.status, stHeader: r.headers.get("server-timing"),
+                   swTiming: self.performance.getEntriesByName(t).map(st) });
+      if (!wrap) return r;
+      const body = await r.text();
+      return new Response("<!doctype html><pre>" + body.replace(/</g, "&lt;") + "</pre>",
+                          { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
     } catch (e) {
-      out.err = String(e);
-      await tell(out);
+      await tell({ nav: t, wrap, err: String(e) });
       return new Response("<!doctype html>err", { headers: { "content-type": "text/html" } });
     }
   })());
