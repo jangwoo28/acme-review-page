@@ -1,0 +1,42 @@
+selftest-123
+selftest-456
+ua :: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+sw :: ready
+fetch:alice :: {"s":200,"b":"{\"username\":\"alice\",\"display_name\":\"Alice Chen\"}"}
+res:alice :: null
+swmsg :: {"probe":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=alice","status":200,"type":"cors","stHeader":null,"hdr":["cache-control: no-store","content-type: application/json; charset=utf-8"],"swTiming":[]}
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=alice","wrap":false,"status":200,"stHeader":null,"swTiming":[]}
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=alice","wrap":true,"status":200,"stHeader":null,"swTiming":[null]}
+nav1:alice :: null
+nav1body:alice :: {"username":"alice","display_name":"Alice Chen"}
+nav0:alice :: null
+fetch:dana :: {"s":200,"b":"{\"username\":\"dana\",\"display_name\":\"Dana Ruiz\"}"}
+res:dana :: null
+swmsg :: {"probe":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=dana","status":200,"type":"cors","stHeader":null,"hdr":["cache-control: no-store","content-type: application/json; charset=utf-8"],"swTiming":[]}
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=dana","wrap":false,"status":200,"stHeader":null,"swTiming":[]}
+nav0:dana :: null
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=dana","wrap":true,"status":200,"stHeader":null,"swTiming":[null]}
+nav1:dana :: null
+nav1body:dana :: {"username":"dana","display_name":"Dana Ruiz"}
+fetch:bob :: {"s":200,"b":"{\"username\":\"bob\",\"display_name\":\"Bob Park\"}"}
+res:bob :: null
+swmsg :: {"probe":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=bob","status":200,"type":"cors","stHeader":null,"hdr":["cache-control: no-store","content-type: application/json; charset=utf-8"],"swTiming":[]}
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=bob","wrap":false,"status":200,"stHeader":null,"swTiming":[]}
+nav0:bob :: null
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=bob","wrap":true,"status":200,"stHeader":null,"swTiming":[null]}
+nav1:bob :: null
+nav1body:bob :: {"username":"bob","display_name":"Bob Park"}
+fetch:charlie :: {"s":200,"b":"{\"username\":\"charlie\",\"display_name\":\"Charlie Kim\"}"}
+res:charlie :: null
+swmsg :: {"probe":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=charlie","status":200,"type":"cors","stHeader":null,"hdr":["cache-control: no-store","content-type: application/json; charset=utf-8"],"swTiming":[]}
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=charlie","wrap":false,"status":200,"stHeader":null,"swTiming":[]}
+nav0:charlie :: null
+swmsg :: {"nav":"https://serves-conventional-reached-encourage.trycloudflare.com/api/profile/search?username=charlie","wrap":true,"status":200,"stHeader":null,"swTiming":[null]}
+nav1:charlie :: null
+nav1body:charlie :: {"username":"charlie","display_name":"Charlie Kim"}
+CRED :: (none)
+probe-post
+=== RUN 1795800765 ===
+MARK1795801010
+MK1795801396
+MK1795802226
